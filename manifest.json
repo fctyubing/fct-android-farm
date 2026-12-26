@@ -1,0 +1,57 @@
+{
+  "version": "0.0.1-c",
+  "updated": "2026-12-26T20:35:00Z",
+  "note": "FCT AndroidFarm 运行时索引。大文件由 Google 官方 CDN 分发，本站只提供清单与 SHA256 校验值，不承担下载流量。",
+  "homepage": "https://kaiyuan.fct.cc.cd/androidfarm",
+  "repo": "https://github.com/fctyubing/fct-android-farm",
+  "items": [
+    {
+      "id": "platform-tools",
+      "name": "Android 平台工具 (adb)",
+      "file": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
+      "size": 8188601,
+      "sizeHuman": "7.8 MB",
+      "sha256": "89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d",
+      "extractTo": ".",
+      "marker": "platform-tools/adb.exe",
+      "required": true
+    },
+    {
+      "id": "cmdline-tools",
+      "name": "Android 命令行工具 (sdkmanager / avdmanager)",
+      "file": "https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip",
+      "size": 153583359,
+      "sizeHuman": "146.5 MB",
+      "sha256": "4d6931209eebb1bfb7c7e8b240a6a3cb3ab24479ea294f3539429574b1eec862",
+      "extractTo": "cmdline-tools-tmp",
+      "marker": "cmdline-tools/latest/bin/avdmanager.bat",
+      "postMove": {
+        "from": "cmdline-tools-tmp/cmdline-tools",
+        "to": "cmdline-tools/latest"
+      },
+      "required": true
+    },
+    {
+      "id": "emulator",
+      "name": "Android 模拟器引擎",
+      "file": "https://dl.google.com/android/repository/emulator-windows_x64-17302827.zip",
+      "size": 452737573,
+      "sizeHuman": "431.8 MB",
+      "sha256": "a9e9711dfd631e32f88043b0b4f9df11daf4c091a8c0358e9363123f019a4472",
+      "extractTo": ".",
+      "marker": "emulator/emulator.exe",
+      "required": true
+    },
+    {
+      "id": "image-android-34",
+      "name": "Android 14 系统镜像 (API 34)",
+      "file": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-34-ext12_r01.zip",
+      "size": 1537081421,
+      "sizeHuman": "1465.9 MB",
+      "sha256": "c5ed6b91e45a1b16b26b1a0f78d4ae700a7dc3c7c274d44e8fe0b648501b57ec",
+      "extractTo": "system-images/android-34-ext12/google_apis_playstore",
+      "marker": "system-images/android-34-ext12/google_apis_playstore/x86_64/system.img",
+      "required": true
+    }
+  ]
+}
