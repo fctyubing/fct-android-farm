@@ -1,0 +1,14 @@
+{
+  "latest": "0.0.1-d",
+  "released": "2026-12-26",
+  "notes": "修复 spawn EINVAL（Node 不再允许直接执行 .bat）、系统镜像目录名与包 ID 不一致、emulator 缺少 package.xml 导致的 \"emulator package must be installed\"、ANDROID_AVD_HOME 路径错位。已验证 AVD 创建与系统开机全流程。",
+  "files": {
+    "0.0.1-d": {
+      "msi": "https://cdn.fcctes.us.ci/androidfarm/releases/FCT-AndroidFarm-0.0.1d-x64.msi",
+      "msiHTTP": "http://ny.fct.cc.cd/androidfarm/releases/FCT-AndroidFarm-0.0.1d-x64.msi",
+      "github": "https://github.com/fctyubing/fct-android-farm/releases/download/v0.0.1-d/FCT-AndroidFarm-0.0.1d-x64.msi",
+      "size": 281731072,
+      "sha256": "B23F06025FF960AA222C5B04E80835C4894877E27825E866055CAE79FD94278A"
+    }
+  }
+}
