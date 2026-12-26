@@ -1,6 +1,6 @@
 {
   "name": "fct-android-farm",
-  "version": "0.0.1-b",
+  "version": "0.0.1-d",
   "description": "Windows 上的安卓虚拟机农场 —— 多实例并行 + 内核版本切换 + ROM 导入",
   "main": "src/main.js",
   "author": "FCT",
@@ -37,8 +37,18 @@
     "win": {
       "icon": "build/icon.ico",
       "target": [
-        { "target": "msi", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "msi",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "msi": {
