@@ -1,0 +1,60 @@
+{
+  "name": "fct-android-farm",
+  "version": "0.0.1-b",
+  "description": "Windows 上的安卓虚拟机农场 —— 多实例并行 + 内核版本切换 + ROM 导入",
+  "main": "src/main.js",
+  "author": "FCT",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fctyubing/fct-android-farm.git"
+  },
+  "homepage": "https://kaiyuan.fct.cc.cd/androidfarm",
+  "private": false,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "pack": "electron-builder --win portable",
+    "pack:msi": "electron-builder --win msi",
+    "pack:nsis": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.fct.androidfarm",
+    "productName": "FCT AndroidFarm",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "msi", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "msi": {
+      "oneClick": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FCT AndroidFarm",
+      "runAfterFinish": true,
+      "warningsAsErrors": false
+    },
+    "portable": {
+      "artifactName": "FCT-AndroidFarm-${version}-portable.exe"
+    },
+    "compression": "store",
+    "asar": true,
+    "asarUnpack": []
+  }
+}
