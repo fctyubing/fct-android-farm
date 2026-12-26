@@ -12,6 +12,9 @@
  *   Android 14 (API 34) → 内核 5.15
  *   Android 15 (API 35) → 内核 6.1
  *   Android 16 (API 36) → 内核 6.6
+ *
+ * 每个 image 的 system image 包名来自 Google 官方 sdkmanager 索引，
+ * 可以在 sdkmanager --list 里直接查到。
  */
 
 const KERNELS = [
@@ -43,7 +46,7 @@ const KERNELS = [
     api: 34,
     kernel: '5.15.x',
     kernelFamily: '5.15',
-    image: 'system-images;android-34;google_apis_playstore;x86_64',
+    image: 'system-images;android-34-ext12;google_apis_playstore;x86_64',
     abi: 'x86_64',
     approxSizeGB: 3.1,
     stable: true,
