@@ -9,6 +9,8 @@
  *   2. 断点续传：中断后重跑只补缺的部分
  *   3. 每片校验 SHA256，不匹配则重下
  *   4. 多源回退（自建站 → 备用站 → 内置官方源）
+ *   5. marker 文件判定已安装，避免把 SDK 根目录误判成组件
+ *   6. postMove 支持解压后整理目录（cmdline-tools 需要）
  */
 
 const fs = require('fs');
@@ -19,15 +21,17 @@ const crypto = require('crypto');
 const { URL } = require('url');
 
 const DEFAULT_MIRROR = 'https://kaiyuan.fct.cc.cd/androidfarm';
-const MIRROR_FALLBACKS = [
-  'https://cdn.fcctes.us.ci/androidfarm',
-];
+const MIRROR_FALLBACKS = ['https://cdn.fcctes.us.ci/androidfarm'];
 
 /** 内置官方源（清单全部不可用时兵底） */
 const OFFICIAL_SOURCES = {
   'platform-tools': {
     url: 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip',
     size: 8188601,
+  },
+  'cmdline-tools': {
+    url: 'https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip',
+    size: 153583359,
   },
   emulator: {
     url: 'https://dl.google.com/android/repository/emulator-windows_x64-17302827.zip',
@@ -39,7 +43,6 @@ const OFFICIAL_SOURCES = {
   },
 };
 
-/** 简单 HTTP 下载到文件，支持 Range 续传 */
 function downloadToFile(url, destPath, opts = {}) {
   return new Promise((resolve, reject) => {
     const maxRedirects = opts.maxRedirects || 5;
@@ -52,47 +55,43 @@ function downloadToFile(url, destPath, opts = {}) {
       const headers = {};
       if (startByte > 0) headers['Range'] = `bytes=${startByte}-`;
 
-      const req = client.get(
-        u,
-        { headers, timeout: opts.timeout || 60000 },
-        (res) => {
-          if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-            res.resume();
-            if (redirects++ >= maxRedirects) return reject(new Error('重定向过多'));
-            return attempt(new URL(res.headers.location, u).toString(), startByte);
-          }
-
-          if (startByte > 0 && res.statusCode === 200) {
-            fs.writeFileSync(destPath, '');
-            startByte = 0;
-          }
-
-          if (res.statusCode !== 200 && res.statusCode !== 206) {
-            res.resume();
-            return reject(new Error(`HTTP ${res.statusCode} ${u}`));
-          }
-
-          const total = Number(res.headers['content-length'] || 0) + startByte;
-          let received = startByte;
-          let lastEmit = 0;
-
-          const out = fs.createWriteStream(destPath, { flags: startByte > 0 ? 'a' : 'w' });
-
-          res.on('data', (chunk) => {
-            received += chunk.length;
-            const now = Date.now();
-            if (opts.onProgress && now - lastEmit > 300) {
-              lastEmit = now;
-              opts.onProgress({ received, total, percent: total ? (received / total) * 100 : 0 });
-            }
-          });
-
-          res.pipe(out);
-          out.on('finish', () => resolve({ ok: true, bytes: received, total }));
-          res.on('error', reject);
-          out.on('error', reject);
+      const req = client.get(u, { headers, timeout: opts.timeout || 60000 }, (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          if (redirects++ >= maxRedirects) return reject(new Error('重定向过多'));
+          return attempt(new URL(res.headers.location, u).toString(), startByte);
         }
-      );
+
+        if (startByte > 0 && res.statusCode === 200) {
+          fs.writeFileSync(destPath, '');
+          startByte = 0;
+        }
+
+        if (res.statusCode !== 200 && res.statusCode !== 206) {
+          res.resume();
+          return reject(new Error(`HTTP ${res.statusCode} ${u}`));
+        }
+
+        const total = Number(res.headers['content-length'] || 0) + startByte;
+        let received = startByte;
+        let lastEmit = 0;
+
+        const out = fs.createWriteStream(destPath, { flags: startByte > 0 ? 'a' : 'w' });
+
+        res.on('data', (chunk) => {
+          received += chunk.length;
+          const now = Date.now();
+          if (opts.onProgress && now - lastEmit > 300) {
+            lastEmit = now;
+            opts.onProgress({ received, total, percent: total ? (received / total) * 100 : 0 });
+          }
+        });
+
+        res.pipe(out);
+        out.on('finish', () => resolve({ ok: true, bytes: received, total }));
+        res.on('error', reject);
+        out.on('error', reject);
+      });
 
       req.on('timeout', () => req.destroy(new Error('下载超时')));
       req.on('error', reject);
@@ -106,7 +105,6 @@ function downloadToFile(url, destPath, opts = {}) {
   });
 }
 
-/** 取一段 JSON */
 function fetchJson(url, timeout = 20000) {
   return new Promise((resolve, reject) => {
     const attempt = (u, n = 0) => {
@@ -140,7 +138,6 @@ function fetchJson(url, timeout = 20000) {
   });
 }
 
-/** 计算文件 SHA256 */
 function sha256File(filePath, onProgress) {
   return new Promise((resolve, reject) => {
     const hash = crypto.createHash('sha256');
@@ -182,7 +179,6 @@ class CdnRuntime {
     this.manifest = null;
   }
 
-  /** 拉取清单（多源尝试） */
   async loadManifest() {
     this.onLog('获取运行时清单…');
     const sources = [this.mirror, ...MIRROR_FALLBACKS];
@@ -206,20 +202,30 @@ class CdnRuntime {
         id,
         name:
           id === 'platform-tools' ? 'Android 平台工具 (adb)'
+          : id === 'cmdline-tools' ? 'Android 命令行工具'
           : id === 'emulator' ? 'Android 模拟器引擎'
           : 'Android 14 系统镜像 (API 34)',
         file: OFFICIAL_SOURCES[id].url,
         size: OFFICIAL_SOURCES[id].size,
-        extractTo: id === 'image-android-34' ? 'system-images' : '.',
+        extractTo: id === 'image-android-34' ? 'system-images/android-34/google_apis_playstore'
+                 : id === 'cmdline-tools' ? 'cmdline-tools-tmp' : '.',
+        marker: id === 'platform-tools' ? 'platform-tools/adb.exe'
+              : id === 'cmdline-tools' ? 'cmdline-tools/latest/bin/avdmanager.bat'
+              : id === 'emulator' ? 'emulator/emulator.exe'
+              : 'system-images/android-34/google_apis_playstore/x86_64/system.img',
         required: true,
       })),
     };
     return this.manifest;
   }
 
-  /** 检查组件是否已就绪 */
+  /** 检查组件是否已就绪（按 marker 文件判断） */
   isInstalled(item) {
-    const target = path.join(this.root, item.dest || '');
+    if (item.marker) {
+      return fs.existsSync(path.join(this.root, item.marker));
+    }
+    if (!item.dest) return false;
+    const target = path.join(this.root, item.dest);
     if (!fs.existsSync(target)) return false;
     if (item.size) {
       try {
@@ -230,7 +236,6 @@ class CdnRuntime {
     return true;
   }
 
-  /** 安装单个组件 */
   async installItem(item, onProgress) {
     const tmpDir = path.join(this.root, '.tmp');
     fs.mkdirSync(tmpDir, { recursive: true });
@@ -266,6 +271,17 @@ class CdnRuntime {
           const destDir = path.join(this.root, item.extractTo || '');
           const r = await unzipTo(zipPath, destDir);
           if (!r.ok) throw new Error(`解压失败: ${r.error || r.stderr}`);
+
+          if (item.postMove && item.postMove.from && item.postMove.to) {
+            const from = path.join(this.root, item.postMove.from);
+            const to = path.join(this.root, item.postMove.to);
+            if (fs.existsSync(from)) {
+              fs.mkdirSync(path.dirname(to), { recursive: true });
+              try { fs.rmSync(to, { recursive: true, force: true }); } catch (_) {}
+              fs.renameSync(from, to);
+              this.onLog(`${item.name} 目录已整理`);
+            }
+          }
         }
 
         try { fs.unlinkSync(zipPath); } catch (_) {}
@@ -279,7 +295,6 @@ class CdnRuntime {
     return { ok: false, id: item.id, error: lastErr ? lastErr.message : '未知错误' };
   }
 
-  /** 安装全部必需组件 */
   async installAll(onProgress) {
     if (!this.manifest) await this.loadManifest();
     const items = (this.manifest.items || []).filter((i) => i.required !== false);
