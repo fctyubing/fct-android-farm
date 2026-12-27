@@ -2,7 +2,8 @@
 
 **Windows 上的安卓虚拟机农场** —— 多实例并行 · 内核版本切换 · ROM 导入。
 
-MIT 协议开源 · 由 [FCT 开源镜像站](https://kaiyuan.fct.cc.cd) 提供运行时清单分发。
+GPL-3.0-or-later 开源（工具与内核模块双许可 MIT / GPL-2.0-or-later，
+图标 CC BY 4.0，详见 [NOTICE](NOTICE)）· 由 [FCT 开源镜像站](https://kaiyuan.fct.cc.cd) 提供运行时清单分发。
 
 ---
 
@@ -31,12 +32,15 @@ Windows 上没有宿主内核可借，「切换内核版本」的真实含义是
 |---|---|---|---|
 | 6.6.x | Android 16 | 36 | `android-36;google_apis_playstore;x86_64` |
 | 6.1.x | Android 15 | 35 | `android-35;google_apis_playstore;x86_64` |
-| **5.15.x** | **Android 14** | **34** | `android-34;google_apis_playstore;x86_64` ★ |
+| **5.15.x** | **Android 14** | **34** | `android-34-ext12;google_apis_playstore;x86_64` ★ |
 | 5.10.x | Android 13 | 33 | `android-33;google_apis_playstore;x86_64` |
 | 5.10.x | Android 12 | 31 | `android-31;google_apis_playstore;x86_64` |
 | 5.4.0 | Android 11 | 30 | `android-30;google_apis_playstore;x86_64` |
 | 4.19.x | Android 10 | 29 | `android-29;google_apis_playstore;x86_64` |
 | 4.14.x | Android 9 | 28 | `android-28;google_apis_playstore;x86_64` |
+
+> 推荐版本 Android 14 的官方包 ID 是 `android-34-ext12`，不是 `android-34`。
+> 目录名必须与包 ID 完全一致，否则 avdmanager 会报 `inconsistent location`。
 
 > `5.11` 没有独立的 Google 模拟器镜像，与 `5.10` 共用。
 
@@ -44,7 +48,7 @@ Windows 上没有宿主内核可借，「切换内核版本」的真实含义是
 
 ## 快速开始
 
-从 [Releases](../../releases) 或 [FCT 开源镜像站](https://kaiyuan.fct.cc.cd/androidfarm/) 下载 MSI。
+从 [Releases](../../releases) 或 [FCT 开源镜像站](https://kaiyuan.fct.cc.cd/androidfarm/) 下载安装包。
 
 **不需要预先装 Node.js、Android SDK。** 应用会引导你部署运行时。
 
@@ -122,12 +126,17 @@ Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All
 
 ## 从源码构建
 
+需要 Node.js 18+。
+
 ```bash
 npm install
 npm start          # 开发
 npm run pack       # 便携版
-npm run pack:msi   # MSI
+npm run pack:msi   # MSI（需在 Windows 上构建）
 ```
+
+> 跨平台说明：MSI 与 NSIS 安装包依赖 Windows 侧工具链（wine 或原生），
+> 建议在 Windows 上打安装包；便携版可在 Linux 上构建。
 
 ### 环境变量
 
@@ -160,13 +169,15 @@ fct-android-farm/
 
 ## 状态
 
-`0.0.1-b` — 早期版本，核心链路已通：
+`0.0.1-d` — 早期版本，核心链路已通：
 
 - [x] 多实例池与端口隔离
 - [x] 内核版本 ↔ system-image 映射
 - [x] 自建 CDN 运行时部署（续传 + 校验 + 回退）
 - [x] ROM 包结构解析与可启动性判断
 - [x] 实例启动 / 停止 / 删除
+- [x] 修复 Windows 下 `.bat` 执行报 `spawn EINVAL`（CVE-2024-27980）
+- [x] 系统镜像目录名自动纠正（`inconsistent location`）
 - [ ] 实例窗口独立化
 - [ ] ROM 分区写入 AVD
 - [ ] 快照管理
@@ -184,4 +195,10 @@ fct-android-farm/
 
 ## 许可
 
-[MIT](LICENSE)
+本项目采用分层许可：
+
+- **主体程序**：GPL-3.0-or-later —— 见 [LICENSE-GPL-3.0](LICENSE-GPL-3.0)
+- **工具与内核模块**（`src/engine.js`、`src/kernels.js`）：MIT OR GPL-2.0-or-later 双许可 —— 见 [LICENSE-MIT](LICENSE-MIT) 与 [LICENSE-GPL-2.0](LICENSE-GPL-2.0)
+- **图标与美术资源**（`build/`、`assets/`）：CC BY 4.0 —— 见 [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0)
+
+完整划分依据见 [NOTICE](NOTICE)。
