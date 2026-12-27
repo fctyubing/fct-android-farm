@@ -1,21 +1,21 @@
-MIT License
+FCT AndroidFarm
+Copyright (C) 2026 FCT (卷云)
 
-Copyright (c) 2026 FCT (卷云)
+本项目的许可证体系分为三层，详见 NOTICE 文件。
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. 主体程序（除下列 2、3 款列明的部分外）
+   GNU General Public License v3.0 or later (GPL-3.0-or-later)
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. 工具与内核模块（src/engine.js、src/kernels.js 及随仓库发布的
+   命令行工具、脚本、内嵌运行时）
+   Dual-licensed: MIT OR GPL-2.0-or-later
+   使用者可任选其一遵守；保留 GPL-2.0-or-later 是为兼容上游。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. 图标与美术资源（build/、assets/、docs/ 下的图像与图标文件）
+   Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+本项目以“按现状”提供，不附带任何明示或默示担保。
+完整许可证全文：
+  GPL-3.0-or-later : LICENSE-GPL-3.0
+  MIT              : LICENSE-MIT
+  CC BY 4.0        : LICENSE-CC-BY-4.0
