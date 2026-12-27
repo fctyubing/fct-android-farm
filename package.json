@@ -4,7 +4,7 @@
   "description": "Windows 上的安卓虚拟机农场 —— 多实例并行 + 内核版本切换 + ROM 导入",
   "main": "src/main.js",
   "author": "FCT",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "https://github.com/fctyubing/fct-android-farm.git"
